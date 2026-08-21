@@ -56,7 +56,7 @@ type ModalEstado = 'nuevo' | Lab | null;
 
     @if (modal()) {
       <umg-lab-form-modal
-        [lab]="modal() === 'nuevo' ? null : modal()"
+        [lab]="labSeleccionado()"
         (cerrar)="modal.set(null)"
         (exito)="modal.set(null); cargar()"
       />
@@ -70,6 +70,16 @@ export class LaboratoriosComponent implements OnInit {
   readonly labs = signal<Lab[]>([]);
   readonly cargando = signal(true);
   readonly modal = signal<ModalEstado>(null);
+
+  // Se necesita este método (en vez de comparar modal() inline en el
+  // template) porque Angular no puede angostar el tipo de dos llamadas
+  // *separadas* a la misma función signal: cada `modal()` devuelve el tipo
+  // completo `'nuevo' | Lab | null`. Llamándolo una sola vez aquí sí se
+  // angosta correctamente a `Lab | null`.
+  labSeleccionado(): Lab | null {
+    const m = this.modal();
+    return m === 'nuevo' ? null : m;
+  }
 
   async ngOnInit(): Promise<void> {
     await this.cargar();

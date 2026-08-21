@@ -79,7 +79,7 @@ type ModalEstado = 'nuevo' | Condicion | null;
 
     @if (modal()) {
       <umg-condicion-form-modal
-        [condicion]="modal() === 'nuevo' ? null : modal()"
+        [condicion]="condicionSeleccionada()"
         [labs]="labs()"
         (cerrar)="modal.set(null)"
         (exito)="modal.set(null); cargar()"
@@ -99,6 +99,13 @@ export class BloqueosComponent implements OnInit {
 
   formatearFecha = formatearFechaCorta;
   hora = hhmm;
+
+  // Mismo motivo que en LaboratoriosComponent: Angular no angosta el tipo
+  // entre dos llamadas separadas al signal `modal()` dentro del template.
+  condicionSeleccionada(): Condicion | null {
+    const m = this.modal();
+    return m === 'nuevo' ? null : m;
+  }
 
   async ngOnInit(): Promise<void> {
     this.labs.set(await this.labsService.listar().catch(() => []));
